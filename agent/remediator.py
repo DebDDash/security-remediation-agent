@@ -3,7 +3,7 @@ import json
 import sys
 import anthropic
 from dotenv import load_dotenv
-
+from gitlab_client import create_remediation_mr
 sys.path.insert(0, os.path.dirname(__file__))
 from analyzer import parse_sast_report, prioritize_vulnerabilities
 
@@ -39,7 +39,6 @@ Return ONLY valid JSON, no preamble.
     max_tokens=1000,
     messages=[{"role": "user", "content": prompt}])
     raw = response.choices[0].message.content
-    print("RAW RESPONSE:", raw)
     if not raw:
         raise ValueError("Empty response from model")
     raw = raw.replace("```json", "").replace("```", "").strip()
@@ -103,6 +102,10 @@ def run_remediation():
             "fix": fix,
             "mr_description": mr_description
         }, f, indent=2)
+    print("\nCreating Merge Request on GitLab...")
+    mr_result = create_remediation_mr(top_vuln, fix, mr_description)
+    if mr_result:
+        print(f"MR URL: {mr_result['mr_url']}")
 
     print("Output saved to remediation-output.json")
 
