@@ -1,0 +1,5 @@
+anthropic
+python-gitlab
+requests
+python-dotenv
+flask
