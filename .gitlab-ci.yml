@@ -1,12 +1,12 @@
-cat > .gitlab-ci.yml << 'EOF'
-stages:
+python3 -c "
+content = '''stages:
   - test
   - security
   - remediate
 
 variables:
-  PYTHON_VERSION: "3.12"
-  SAST_REPORT_PATH: "sast-report.json"
+  PYTHON_VERSION: \"3.12\"
+  SAST_REPORT_PATH: \"sast-report.json\"
 
 test:
   stage: test
@@ -14,7 +14,7 @@ test:
   before_script:
     - pip install -r requirements.txt
   script:
-    - echo "Running tests..."
+    - echo \"Running tests...\"
     - python -m pytest tests/ -v || true
 
 sast:
@@ -23,9 +23,8 @@ sast:
   before_script:
     - pip install bandit
   script:
-    - echo "Running SAST scan..."
+    - echo \"Running SAST scan...\"
     - bandit -r . --exclude ./venv -f json -o sast-report.json || true
-    - echo "Scan complete"
     - cat sast-report.json
   artifacts:
     paths:
@@ -39,11 +38,15 @@ remediate:
   before_script:
     - pip install -r requirements.txt
   script:
-    - echo "Starting Security Remediation Agent..."
+    - echo \"Starting agent...\"
     - python agent/remediator.py
   dependencies:
     - sast
   only:
     - main
     - merge_requests
-EOF
+'''
+with open('.gitlab-ci.yml', 'w') as f:
+    f.write(content)
+print('Written successfully')
+"
