@@ -1,3 +1,4 @@
+cat > .gitlab-ci.yml << 'EOF'
 stages:
   - test
   - security
@@ -24,23 +25,14 @@ sast:
   script:
     - echo "Running SAST scan..."
     - bandit -r . --exclude ./venv -f json -o sast-report.json || true
-    - echo "Scan complete. Results:"
-    - python -c "
-import json
-with open('sast-report.json') as f:
-    data = json.load(f)
-results = data.get('results', [])
-print(f'Found {len(results)} vulnerabilities')
-for r in results:
-    print(f\"  [{r['issue_severity']}] {r['test_name']} - {r['filename']}:{r['line_number']}\")
-"
+    - echo "Scan complete"
+    - cat sast-report.json
   artifacts:
     paths:
       - sast-report.json
     when: always
     expire_in: 1 week
 
-# AI Remediation Agent
 remediate:
   stage: remediate
   image: python:3.12
@@ -54,3 +46,4 @@ remediate:
   only:
     - main
     - merge_requests
+EOF
