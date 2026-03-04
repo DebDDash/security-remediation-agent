@@ -1,0 +1,56 @@
+stages:
+  - test
+  - security
+  - remediate
+
+variables:
+  PYTHON_VERSION: "3.12"
+  SAST_REPORT_PATH: "sast-report.json"
+
+test:
+  stage: test
+  image: python:3.12
+  before_script:
+    - pip install -r requirements.txt
+  script:
+    - echo "Running tests..."
+    - python -m pytest tests/ -v || true
+
+sast:
+  stage: security
+  image: python:3.12
+  before_script:
+    - pip install bandit
+  script:
+    - echo "Running SAST scan..."
+    - bandit -r . --exclude ./venv -f json -o sast-report.json || true
+    - echo "Scan complete. Results:"
+    - python -c "
+import json
+with open('sast-report.json') as f:
+    data = json.load(f)
+results = data.get('results', [])
+print(f'Found {len(results)} vulnerabilities')
+for r in results:
+    print(f\"  [{r['issue_severity']}] {r['test_name']} - {r['filename']}:{r['line_number']}\")
+"
+  artifacts:
+    paths:
+      - sast-report.json
+    when: always
+    expire_in: 1 week
+
+# AI Remediation Agent
+remediate:
+  stage: remediate
+  image: python:3.12
+  before_script:
+    - pip install -r requirements.txt
+  script:
+    - echo "Starting Security Remediation Agent..."
+    - python agent/remediator.py
+  dependencies:
+    - sast
+  only:
+    - main
+    - merge_requests
