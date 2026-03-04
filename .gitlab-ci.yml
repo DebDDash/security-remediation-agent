@@ -1,12 +1,7 @@
-python3 -c "
-content = '''stages:
+stages:
   - test
   - security
   - remediate
-
-variables:
-  PYTHON_VERSION: \"3.12\"
-  SAST_REPORT_PATH: \"sast-report.json\"
 
 test:
   stage: test
@@ -14,7 +9,6 @@ test:
   before_script:
     - pip install -r requirements.txt
   script:
-    - echo \"Running tests...\"
     - python -m pytest tests/ -v || true
 
 sast:
@@ -23,7 +17,6 @@ sast:
   before_script:
     - pip install bandit
   script:
-    - echo \"Running SAST scan...\"
     - bandit -r . --exclude ./venv -f json -o sast-report.json || true
     - cat sast-report.json
   artifacts:
@@ -38,15 +31,9 @@ remediate:
   before_script:
     - pip install -r requirements.txt
   script:
-    - echo \"Starting agent...\"
     - python agent/remediator.py
   dependencies:
     - sast
   only:
     - main
     - merge_requests
-'''
-with open('.gitlab-ci.yml', 'w') as f:
-    f.write(content)
-print('Written successfully')
-"
