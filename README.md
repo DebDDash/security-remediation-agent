@@ -69,5 +69,4 @@ Code Push → Bandit SAST → sast-report.json
 - Shell injection (subprocess)
 - Unsafe deserialization (pickle)
 - Weak cryptography (MD5)
-- And more via Bandit rules# Security Remediation Agent
-# Security Remediation Agent
+- And more via Bandit rules
