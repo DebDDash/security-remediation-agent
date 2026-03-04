@@ -14,7 +14,10 @@ def create_remediation_mr(vuln: dict, fix: dict, mr_description: str) -> dict:
         private_token=os.getenv("GITLAB_TOKEN")
     )
 
-    project = gl.projects.get(os.getenv("GITLAB_PROJECT_ID"))
+    project_id = os.getenv("GITLAB_PROJECT_ID")
+    print(f"Attempting to access project ID: {project_id}")
+    print(f"Token present: {bool(os.getenv('GITLAB_TOKEN'))}")
+    project = gl.projects.get(project_id)
 
     # Create a new branch for the fix
     fix_branch = f"security-fix/{vuln['test_id']}-line-{vuln['line']}"
